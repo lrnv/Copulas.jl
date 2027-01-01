@@ -170,6 +170,20 @@ function ρ(C::TCopula{2})
     return 6value / π
 end
 
+# The diagonal derivative of C is the sum over i of P(Uⱼ ≤ u, j ≠ i | Uᵢ = u),
+# and given Xᵢ = x the other coordinates are Student with ν + 1 degrees of
+# freedom. The limit x → -∞ gives the coefficient.
+function λₗ(C::TCopula{d}) where {d}
+    T = eltype(C)
+    isinf(C.ν) && return zero(T)
+    return T(sum(1:d) do i
+        js = setdiff(1:d, i)
+        r = C.Σ[js, i]
+        _mvtcdf(C.ν + 1, zero(r), (C.Σ[js, js] - r * r') / (C.ν + 1), r .- 1)
+    end)
+end
+λᵤ(C::TCopula) = λₗ(C)
+
 function distortion(C::TCopula{D}, js::NTuple{p,Int}, uⱼₛ::NTuple{p,<:Real}, i::Int) where {p,D}
     isinf(C.ν) && return distortion(_gaussian_limit(C), js, uⱼₛ, i)
     ν = C.ν
