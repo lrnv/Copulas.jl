@@ -111,6 +111,8 @@ end
 
 τ(C::GaussianCopula{2,MT}) where MT = 2*asin(C.Σ[1,2])/π
 ρ(C::GaussianCopula{2,MT}) where MT = 6*asin(C.Σ[1,2]/2)/π
+λₗ(C::GaussianCopula) = zero(eltype(C.Σ))
+λᵤ(C::GaussianCopula) = zero(eltype(C.Σ))
 
 function distortion(C::GaussianCopula{D,MT}, js::NTuple{p,Int}, uⱼₛ::NTuple{p,<:Real}, i::Int) where {D,MT,p}
     ist = Tuple(setdiff(1:D, js))

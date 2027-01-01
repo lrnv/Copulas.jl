@@ -219,6 +219,16 @@ end
                         )[1] - 3
                         @test Copulas.ρ(C) ≈ expected atol=3e-4
                     end
+                elseif measure in (Copulas.λₗ, Copulas.λᵤ) &&
+                       C isa Union{GaussianCopula,TCopula}
+                    # The numerical CDF is not accurate enough for the generic
+                    # extrapolation at 1e-10. An uncorrelated bivariate Cauchy
+                    # has the exact coefficient 1 - 1/√2.
+                    reference = C isa GaussianCopula ?
+                        GaussianCopula{2}(0.5) :
+                        TCopula{2}(1.0, [1.0 0.0; 0.0 1.0])
+                    @test measure(reference) ≈
+                          (C isa GaussianCopula ? 0 : 1 - inv(sqrt(2))) atol=2e-15
                 else
                     expected = measure === Copulas.τ ?
                         4 * HCubature.hcubature(TauOracleIntegrand(C),

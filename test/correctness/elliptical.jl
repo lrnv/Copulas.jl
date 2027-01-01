@@ -21,6 +21,22 @@ end
     @test Copulas.ρ(TCopula{2}(Inf, [1.0 0.5; 0.5 1.0])) ≈ 6asin(0.25) / π
 end
 
+@testset "Elliptical tail dependence" begin
+    for r in (-0.7, 0.3, 0.9), measure in (Copulas.λₗ, Copulas.λᵤ)
+        @test measure(GaussianCopula(2, r)) == 0
+        @test measure(TCopula(Inf, [1.0 r; r 1.0])) == 0
+        for ν in (1.0, 4.0, 10.0)
+            expected = 2cdf(TDist(ν + 1), -sqrt((ν + 1) * (1 - r) / (1 + r)))
+            @test measure(TCopula(ν, [1.0 r; r 1.0])) ≈ expected
+        end
+    end
+
+    Σ = [1.0 0.5 0.2; 0.5 1.0 0.4; 0.2 0.4 1.0]
+    C3 = TCopula(2.0, Σ)
+    @test Copulas.λₗ(C3) ≈ cdf(C3, fill(1e-4, 3)) / 1e-4 rtol=1e-2
+    @test Copulas.λᵤ(GaussianCopula(Σ)) == 0
+end
+
 @testset "Multivariate Student CDF" begin
     C2 = TCopula{2}(4.0, [1.0 0.5; 0.5 1.0])
     @test cdf(C2, [0.5, 0.5]) ≈ 1 / 4 + asin(0.5) / (2π) atol=5e-4
